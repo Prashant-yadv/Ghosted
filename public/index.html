@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Ghosted</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="home">
+    
+    <h1>Ghosted</h1>
+    <p>Spill the tea. It’s encrypted, and it’s gone when you dip.</p>
+    <div class="cols">
+      <div><h2>Poof, it’s gone 💨</h2><ul><li>Your chats (no receipts from us)</li><li>Cookies and site data (zero crumbs)</li><li>Your real name (no sign-up, no cap)</li></ul></div>
+      <div><h2>Still sus 👀</h2><ul><li>Your IP address (server, Wi-Fi and internet provider)</li><li>Screenshots (someone can still snitch)</li><li>Whatever you overshare about yourself</li></ul></div>
+    </div>
+    <p><input id="pass" type="password" placeholder="Room password (optional)" aria-label="Room password" autocomplete="new-password"></p>
+    <button id="create">Go ghost</button>
+  </section>
+
+  <section id="chat" hidden>
+    <header>
+      <div><strong id="me"></strong><span id="status">Connecting…</span></div>
+      <button id="copy">Copy invite link</button>
+      <button id="lock" hidden>Lock room</button>
+      <button id="clear">Clear for everyone</button>
+      <button id="leave">Dip</button>
+    </header>
+    <ul id="people" aria-label="People in this room"></ul>
+    <ol id="log" aria-live="polite"></ol>
+    <div id="typing" aria-live="polite"></div>
+    <footer>
+      <label class="photo">Photo<input id="file" type="file" accept="image/*"></label>
+      <select id="ttl" aria-label="Disappearing messages">
+        <option value="0">Keep until I leave</option>
+        <option value="10">Vanish in 10 s</option>
+        <option value="60">Vanish in 1 min</option>
+      </select>
+      <input id="text" maxlength="1000" placeholder="Whisper something" autocomplete="off" spellcheck="false" aria-label="Message">
+      <button id="send">Send</button>
+    </footer>
+  </section>
+  <script src="app.js"></script>
+</body>
+</html>
