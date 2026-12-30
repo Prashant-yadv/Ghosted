@@ -2,7 +2,8 @@ const $ = (id) => document.getElementById(id);
 const pick = (a) => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
 const name = pick(['Quiet', 'Hidden', 'Masked', 'Silent', 'Shadow']) + ' ' + pick(['Fox', 'Owl', 'Panda', 'Otter', 'Raven']);
 const enc = new TextEncoder();
-let key, ws, invite;
+let key, ws, invite, room;
+let joined = false, leaving = false, retry = 0;
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -37,14 +38,24 @@ async function join(secret) {
   $('chat').hidden = false;
   $('me').textContent = 'You are ' + name;
   key = await crypto.subtle.importKey('raw', await hash('enc:' + secret), 'AES-GCM', false, ['encrypt', 'decrypt']);
-  const room = [...new Uint8Array(await hash('room:' + secret))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  room = [...new Uint8Array(await hash('room:' + secret))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  connect();
+}
 
-  ws = new WebSocket(location.origin.replace(/^http/, 'ws'));
+function connect() {
+  ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws');
   ws.onopen = () => {
+    retry = 0;
     ws.send(JSON.stringify({ type: 'join', room }));
-    send({ kind: 'joined' });
+    if (!joined) send({ kind: 'joined' });
+    joined = true;
   };
-  ws.onclose = () => ($('status').textContent = 'Disconnected. Open the invite link again.');
+  // The host closes long connections and restarts now and then, so reconnect.
+  ws.onclose = () => {
+    if (leaving) return;
+    $('status').textContent = 'Reconnecting…';
+    setTimeout(connect, Math.min(1000 * 2 ** retry++, 30000));
+  };
   ws.onmessage = async (e) => {
     const m = JSON.parse(e.data);
     if (m.type === 'count') return ($('status').textContent = m.n + ' in this room');
@@ -76,7 +87,7 @@ $('text').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) submit()
 $('copy').onclick = () => navigator.clipboard.writeText(invite).then(() => ($('copy').textContent = 'Link copied'));
 $('clear').onclick = async () => { if (await send({ kind: 'clear' })) $('log').replaceChildren(); };
 $('leave').onclick = () => location.replace('/');
-addEventListener('pagehide', () => { $('log').replaceChildren(); $('text').value = ''; ws?.close(); });
+addEventListener('pagehide', () => { leaving = true; $('log').replaceChildren(); $('text').value = ''; ws?.close(); });
 addEventListener('pageshow', (e) => { if (e.persisted) location.replace('/'); });
 addEventListener('hashchange', () => location.reload());
 
